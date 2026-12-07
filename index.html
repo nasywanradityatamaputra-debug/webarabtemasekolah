@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Madrasi (مَدْرَسِي) — Belajar Bahasa Arab Lingkungan Sekolah</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Amiri (khusus Arab berharakat) & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-arab {
+      font-family: 'Amiri', serif;
+      line-height: 1.85;
+      letter-spacing: 0;
+    }
+    /* Animasi Kartu Bolak-Balik */
+    .perspective {
+      perspective: 1000px;
+    }
+    .flip-inner {
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header / Hero Section (Biru Dongker & Emas) -->
+  <header class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white shadow-lg border-b-4 border-amber-400">
+    <div class="max-w-5xl mx-auto px-4 py-12 text-center">
+      <span class="inline-block bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wider uppercase px-3.5 py-1.5 rounded-full mb-4">
+        Portofolio Web Edukasi Interaktif
+      </span>
+      <h1 class="text-3xl sm:text-5xl font-bold tracking-tight mb-2">
+        Madrasi <span class="font-arab font-normal text-amber-300 mr-1" dir="rtl" lang="ar">(مَدْرَسِي)</span>
+      </h1>
+      <p class="text-slate-300 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+        Platform saku belajar kosakata dan percakapan Bahasa Arab bertema lingkungan sekolah. Klik kartu untuk melihat arti, dengarkan pelafalan, atau uji hafalanmu.
+      </p>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8">
+
+    <!-- Navigasi Menu Utama & Toggle Harakat -->
+    <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <!-- Tab Menu -->
+      <div class="flex flex-wrap justify-center gap-2 w-full md:w-auto">
+        <button onclick="switchMainTab('kosakata')" id="tab-kosakata" class="main-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-slate-900 text-amber-300 shadow-sm">
+          1. Kartu Kosakata
+        </button>
+        <button onclick="switchMainTab('percakapan')" id="tab-percakapan" class="main-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-stone-100 text-slate-600 hover:bg-stone-200">
+          2. Simulasi Obrolan
+        </button>
+        <button onclick="switchMainTab('kuis')" id="tab-kuis" class="main-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-stone-100 text-slate-600 hover:bg-stone-200">
+          3. Mini Kuis (5 Soal)
+        </button>
+      </div>
+
+      <!-- Sakelar Mode Harakat -->
+      <div class="flex items-center gap-3 bg-amber-50 border border-amber-200 px-4 py-2 rounded-xl">
+        <span class="text-xs sm:text-sm font-medium text-slate-800">Tampilkan Harakat</span>
+        <button id="harakat-toggle" onclick="toggleHarakat()" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-amber-500 transition-colors focus:outline-none">
+          <span id="harakat-knob" class="inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform translate-x-6"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BAGIAN 1: KARTU KOSAKATA -->
+    <section id="section-kosakata" class="space-y-6">
+      <!-- Pilihan Ruangan -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterRoom('kelas')" id="room-kelas" class="room-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-amber-300 border border-slate-900">
+            🏫 Ruang Kelas
+          </button>
+          <button onclick="filterRoom('perpustakaan')" id="room-perpustakaan" class="room-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-stone-200 hover:bg-stone-100">
+            📚 Perpustakaan
+          </button>
+          <button onclick="filterRoom('kantin')" id="room-kantin" class="room-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-stone-200 hover:bg-stone-100">
+            🍽️ Kantin
+          </button>
+        </div>
+        <p class="text-xs text-slate-500">💡 Klik kartu mana saja untuk membalik & melihat artinya</p>
+      </div>
+
+      <!-- Grid Kartu Kosakata -->
+      <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Kartu diisi otomatis lewat JavaScript -->
+      </div>
+    </section>
+
+    <!-- BAGIAN 2: SIMULASI PERCAKAPAN -->
+    <section id="section-percakapan" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b-2 border-amber-400">
+          <div>
+            <h2 class="font-bold text-base">Obrolan di Perpustakaan Sekolah</h2>
+            <p class="text-xs text-slate-300">Percakapan antara Ahmad & Zaid</p>
+          </div>
+          <span class="font-arab text-xl text-amber-300" dir="rtl" lang="ar">فِي الْمَكْتَبَةِ</span>
+        </div>
+
+        <div id="chat-container" class="p-5 space-y-4 bg-stone-100/80">
+          <!-- Balon chat diisi otomatis lewat JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- BAGIAN 3: MINI KUIS -->
+    <section id="section-kuis" class="hidden max-w-xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 sm:p-8">
+        <div id="quiz-box">
+          <!-- Soal kuis diisi otomatis lewat JavaScript -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Portofolio -->
+  <footer class="bg-white border-t border-stone-200 mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>Dibuat oleh <strong class="text-slate-800">Nasywan Radityatama Putra</strong> — Proyek Portofolio Bahasa Arab Tema Sekolah.</p>
+      <p>Dihosting gratis menggunakan GitHub & Vercel</p>
+    </div>
+  </footer>
+
+  <!-- Data & Logika Interaktif -->
+  <script>
+    // 1. DATA KOSAKATA (18 Kata - 3 Ruangan)
+    const VOCAB_DATA = [
+      // Ruang Kelas
+      { room: "kelas", harakat: "سَبُّورَةٌ", gundul: "سبورة", latin: "Sabbuuratun", arti: "Papan tulis", contohArab: "الْمُعَلِّمُ يَكْتُبُ عَلَى السَّبُّورَةِ", contohIndo: "Guru menulis di atas papan tulis." },
+      { room: "kelas", harakat: "مَكْتَبٌ", gundul: "مكتب", latin: "Maktabun", arti: "Meja", contohArab: "الْكِتَابُ فَوْقَ الْمَكْتَبِ", contohIndo: "Buku itu berada di atas meja." },
+      { room: "kelas", harakat: "كُرْسِيٌّ", gundul: "كرسي", latin: "Kursiyyun", arti: "Kursi", contohArab: "يَجْلِسُ الطَّالِبُ عَلَى الْكُرْسِيِّ", contohIndo: "Siswa duduk di atas kursi." },
+      { room: "kelas", harakat: "قَلَمٌ", gundul: "قلم", latin: "Qalamun", arti: "Pulpen / Pena", contohArab: "أَكْتُبُ الدَّرْسَ بِالْقَلَمِ", contohIndo: "Saya menulis pelajaran dengan pulpen." },
+      { room: "kelas", harakat: "حَقِيبَةٌ", gundul: "حقيبة", latin: "Haqiibatun", arti: "Tas sekolah", contohArab: "حَقِيبَتِي لَوْنُهَا أَزْرَقُ", contohIndo: "Tasku berwarna biru." },
+      { room: "kelas", harakat: "مِمْحَاةٌ", gundul: "ممحاة", latin: "Mimhaatun", arti: "Penghapus", contohArab: "هَذِهِ مِمْحَاةٌ جَدِيدَةٌ", contohIndo: "Ini adalah penghapus baru." },
+
+      // Perpustakaan
+      { room: "perpustakaan", harakat: "كِتَابٌ", gundul: "كتاب", latin: "Kitaabun", arti: "Buku", contohArab: "أَقْرَأُ كِتَابَ اللُّغَةِ الْعَرَبِيَّةِ", contohIndo: "Saya membaca buku bahasa Arab." },
+      { room: "perpustakaan", harakat: "رَفٌّ", gundul: "رف", latin: "Raffun", arti: "Rak buku", contohArab: "الْكُتُبُ مُرَتَّبَةٌ عَلَى الرَّفِّ", contohIndo: "Buku-buku tersusun rapi di atas rak." },
+      { room: "perpustakaan", harakat: "مَجَلَّةٌ", gundul: "مجلة", latin: "Majallatun", arti: "Majalah", contohArab: "فِي الْمَكْتَبَةِ مَجَلَّةٌ عِلْمِيَّةٌ", contohIndo: "Di perpustakaan ada majalah ilmiah." },
+      { room: "perpustakaan", harakat: "قَامُوسٌ", gundul: "قاموس", latin: "Qaamuusun", arti: "Kamus", contohArab: "أَبْحَثُ عَنِ الْمَعْنَى فِي الْقَامُوسِ", contohIndo: "Saya mencari arti kata di dalam kamus." },
+      { room: "perpustakaan", harakat: "بِطَاقَةٌ", gundul: "بطاقة", latin: "Bithaaqatun", arti: "Kartu anggota", contohArab: "هَذِهِ بِطَاقَةُ الْمَكْتَبَةِ", contohIndo: "Ini kartu anggota perpustakaan." },
+      { room: "perpustakaan", harakat: "أَمِينُ الْمَكْتَبَةِ", gundul: "أمين المكتبة", latin: "Amiinul Maktabati", arti: "Pustakawan", contohArab: "أَمِينُ الْمَكْتَبَةِ يُسَاعِدُ الطُّلَّابَ", contohIndo: "Pustakawan membantu para siswa." },
+
+      // Kantin
+      { room: "kantin", harakat: "طَعَامٌ", gundul: "طعام", latin: "Tha'aamun", arti: "Makanan", contohArab: "أَشْتَرِي الطَّعَامَ فِي الْمَقْصَفِ", contohIndo: "Saya membeli makanan di kantin." },
+      { room: "kantin", harakat: "مَاءٌ", gundul: "ماء", latin: "Maa'un", arti: "Air minum", contohArab: "أَشْرَبُ مَاءً بَارِدًا", contohIndo: "Saya minum air dingin." },
+      { room: "kantin", harakat: "عَصِيرٌ", gundul: "عصير", latin: "'Ashiirun", arti: "Jus buah", contohArab: "عَصِيرُ الْبُرْتُقَالِ لَذِيذٌ", contohIndo: "Jus jeruk ini rasanya lezat." },
+      { room: "kantin", harakat: "خُبْزٌ", gundul: "خبز", latin: "Khubzun", arti: "Roti", contohArab: "آكُلُ الْخُبْزَ فِي الصَّبَاحِ", contohIndo: "Saya makan roti di pagi hari." },
+      { room: "kantin", harakat: "فَاكِهَةٌ", gundul: "فاكهة", latin: "Faakihatun", arti: "Buah-buahan", contohArab: "الْفَاكِهَةُ مُفِيدَةٌ لِلْجِسْمِ", contohIndo: "Buah-buahan bermanfaat bagi tubuh." },
+      { room: "kantin", harakat: "نُقُودٌ", gundul: "نقود", latin: "Nuquudun", arti: "Uang", contohArab: "أَدْفَعُ الثَّمَنَ بِالنُّقُودِ", contohIndo: "Saya membayar harganya dengan uang." }
+    ];
+
+    // 2. DATA PERCAKAPAN
+    const CHAT_DATA = [
+      { sender: "Ahmad", side: "left", harakat: "السَّلَامُ عَلَيْكُمْ يَا زَيْدُ، أَيْنَ تَذْهَبُ؟", gundul: "السلام عليكم يا زيد، أين تذهب؟", latin: "Assalaamu 'alaikum yaa Zaidu, aina tadzhabu?", arti: "Assalamu'alaikum Zaid, kamu mau pergi ke mana?" },
+      { sender: "Zaid", side: "right", harakat: "وَعَلَيْكُمُ السَّلَامُ، أَذْهَبُ إِلَى الْمَكْتَبَةِ لِأَقْرَأَ الْكِتَابَ.", gundul: "وعليكم السلام، أذهب إلى المكتبة لأقرأ الكتاب.", latin: "Wa 'alaikumussalaam, adzhabu ilal maktabati li-aqra'al kitaab.", arti: "Wa'alaikumussalam, saya mau ke perpustakaan untuk membaca buku." },
+      { sender: "Ahmad", side: "left", harakat: "هَلْ يُوجَدُ قَامُوسٌ عَرَبِيٌّ هُنَاكَ؟", gundul: "هل يوجد قاموس عربي هناك؟", latin: "Hal yuujadu qaamuusun 'arabiyyun hunaaka?", arti: "Apakah di sana ada kamus bahasa Arab?" },
+      { sender: "Zaid", side: "right", harakat: "نَعَمْ، الْقَامُوسُ عَلَى الرَّفِّ الْأَوَّلِ.", gundul: "نعم، القاموس على الرف الأول.", latin: "Na'am, al-qaamuusu 'alar raffil awwali.", arti: "Iya, kamusnya ada di rak pertama." },
+      { sender: "Ahmad", side: "left", harakat: "شُكْرًا جَزِيلًا، سَأَذْهَبُ مَعَكَ.", gundul: "شكرا جزيلا، سأذهب معك.", latin: "Syukran jaziilan, sa-adzhabu ma'aka.", arti: "Terima kasih banyak, saya ikut pergi bersamamu." }
+    ];
+
+    // 3. DATA MINI KUIS (5 Soal)
+    const QUIZ_DATA = [
+      { question: "Apa arti dari kata سَبُّورَةٌ (Sabbuuratun)?", options: ["Meja", "Papan tulis", "Penghapus", "Tas sekolah"], answer: 1 },
+      { question: "Benda manakah yang biasanya ditemukan di kantin (المَقْصَفُ)?", options: ["قَامُوسٌ (Qaamuusun)", "عَصِيرٌ ('Ashiirun)", "كُرْسِيٌّ (Kursiyyun)", "مِمْحَاةٌ (Mimhaatun)"], answer: 1 },
+      { question: "Bahasa Arab dari 'Kamus' adalah...", options: ["كِتَابٌ", "مَجَلَّةٌ", "قَامُوسٌ", "رَفٌّ"], answer: 2 },
+      { question: "Apa arti dari kata حَقِيبَةٌ (Haqiibatun)?", options: ["Tas sekolah", "Pulpen", "Roti", "Uang"], answer: 0 },
+      { question: "Kata مَاءٌ (Maa'un) artinya adalah...", options: ["Makanan", "Buah-buahan", "Air minum", "Pustakawan"], answer: 2 }
+    ];
+
+    // State Aplikasi
+    let showHarakat = true;
+    let currentRoom = "kelas";
+    let quizIndex = 0;
+    let quizScore = 0;
+    let answeredCurrent = false;
+
+    // Fungsi Suara (Text-to-Speech Bahasa Arab)
+    function speakArabic(text, event) {
+      if (event) event.stopPropagation();
+      if (!("speechSynthesis" in window)) {
+        alert("Browser kamu belum mendukung fitur suara otomatis.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ar-SA";
+      utterance.rate = 0.85;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Fungsi Sakelar Harakat
+    function toggleHarakat() {
+      showHarakat = !showHarakat;
+      const toggleBtn = document.getElementById("harakat-toggle");
+      const knob = document.getElementById("harakat-knob");
+      toggleBtn.setAttribute("aria-checked", showHarakat);
+
+      if (showHarakat) {
+        toggleBtn.classList.replace("bg-stone-300", "bg-amber-500");
+        knob.classList.replace("translate-x-1", "translate-x-6");
+      } else {
+        toggleBtn.classList.replace("bg-amber-500", "bg-stone-300");
+        knob.classList.replace("translate-x-6", "translate-x-1");
+      }
+      renderVocabCards();
+      renderChat();
+    }
+
+    // Fungsi Navigasi Tab Utama
+    function switchMainTab(tabName) {
+      ["kosakata", "percakapan", "kuis"].forEach(name => {
+        document.getElementById(`section-${name}`).classList.add("hidden");
+        const btn = document.getElementById(`tab-${name}`);
+        btn.className = "main-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-stone-100 text-slate-600 hover:bg-stone-200";
+      });
+      document.getElementById(`section-${tabName}`).classList.remove("hidden");
+      document.getElementById(`tab-${tabName}`).className = "main-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition bg-slate-900 text-amber-300 shadow-sm";
+    }
+
+    // Fungsi Filter Ruangan
+    function filterRoom(room) {
+      currentRoom = room;
+      ["kelas", "perpustakaan", "kantin"].forEach(r => {
+        const btn = document.getElementById(`room-${r}`);
+        if (r === room) {
+          btn.className = "room-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-amber-300 border border-slate-900";
+        } else {
+          btn.className = "room-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-stone-200 hover:bg-stone-100";
+        }
+      });
+      renderVocabCards();
+    }
+
+    // Render Kartu Kosakata
+    function renderVocabCards() {
+      const grid = document.getElementById("vocab-grid");
+      const filtered = VOCAB_DATA.filter(item => item.room === currentRoom);
+
+      grid.innerHTML = filtered.map((item, idx) => {
+        const arabText = showHarakat ? item.harakat : item.gundul;
+        return `
+          <div onclick="this.classList.toggle('is-flipped')" class="perspective h-56 cursor-pointer group">
+            <div class="flip-inner relative w-full h-full">
+              <!-- Sisi Depan -->
+              <div class="flip-front absolute inset-0 bg-white rounded-2xl border border-stone-200 shadow-sm group-hover:border-amber-400 group-hover:shadow-md transition p-5 flex flex-col justify-between items-center text-center">
+                <div class="w-full flex justify-between items-center">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">
+                    #${idx + 1}
+                  </span>
+                  <button onclick="speakArabic('${item.harakat}', event)" title="Dengarkan pelafalan" class="p-2 rounded-full bg-stone-100 hover:bg-amber-100 text-slate-700 transition">
+                    🔊
+                  </button>
+                </div>
+                <div>
+                  <p class="font-arab text-4xl font-bold text-slate-900 mb-1" dir="rtl" lang="ar">${arabText}</p>
+                  <p class="text-sm font-medium text-slate-500">${item.latin}</p>
+                </div>
+                <span class="text-[11px] text-slate-400">Klik untuk lihat arti ↻</span>
+              </div>
+
+              <!-- Sisi Belakang -->
+              <div class="flip-back absolute inset-0 bg-slate-900 text-white rounded-2xl border-2 border-amber-400/60 shadow-md p-5 flex flex-col justify-between items-center text-center">
+                <span class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">Arti & Contoh</span>
+                <div>
+                  <h3 class="text-xl font-bold text-white mb-2">${item.arti}</h3>
+                  <p class="font-arab text-lg text-amber-200" dir="rtl" lang="ar">${item.contohArab}</p>
+                  <p class="text-xs text-slate-300 mt-1">"${item.contohIndo}"</p>
+                </div>
+                <span class="text-[11px] text-slate-400">Klik untuk kembali ↺</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Render Simulasi Percakapan
+    function renderChat() {
+      const container = document.getElementById("chat-container");
+      container.innerHTML = CHAT_DATA.map(chat => {
+        const isRight = chat.side === "right";
+        const arabText = showHarakat ? chat.harakat : chat.gundul;
+        return `
+          <div class="flex flex-col ${isRight ? "items-end" : "items-start"}">
+            <span class="text-[11px] font-semibold text-slate-500 mb-1 px-1">${chat.sender}</span>
+            <div class="max-w-[85%] rounded-2xl px-4 py-3 shadow-sm ${isRight ? "bg-slate-900 text-white rounded-tr-none" : "bg-white text-slate-800 border border-stone-200 rounded-tl-none"}">
+              <div class="flex items-start justify-between gap-3">
+                <p class="font-arab text-2xl leading-relaxed ${isRight ? "text-amber-300" : "text-slate-900"}" dir="rtl" lang="ar">${arabText}</p>
+                <button onclick="speakArabic('${chat.harakat}', event)" class="shrink-0 text-xs px-2 py-1 rounded-lg ${isRight ? "bg-slate-800 hover:bg-slate-700 text-amber-300" : "bg-stone-100 hover:bg-amber-100 text-slate-700"}" title="Putar suara">
+                  🔊
+                </button>
+              </div>
+              <p class="text-xs italic mt-1 ${isRight ? "text-slate-300" : "text-slate-500"}">${chat.latin}</p>
+              <p class="text-xs font-medium mt-1.5 pt-1.5 border-t ${isRight ? "border-slate-700 text-white" : "border-stone-100 text-slate-700"}">${chat.arti}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Render Mini Kuis
+    function renderQuiz() {
+      const box = document.getElementById("quiz-box");
+      if (quizIndex >= QUIZ_DATA.length) {
+        const nilai = Math.round((quizScore / QUIZ_DATA.length) * 100);
+        box.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="text-5xl">${nilai >= 80 ? "🎉" : "👏"}</div>
+            <h3 class="text-2xl font-bold text-slate-900">Kuis Selesai!</h3>
+            <p class="text-slate-600">Kamu menjawab benar <strong class="text-amber-700">${quizScore} dari ${QUIZ_DATA.length}</strong> soal (Skor: ${nilai}).</p>
+            <button onclick="resetQuiz()" class="mt-2 px-6 py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 font-semibold rounded-xl text-sm transition">
+              Ulangi Kuis
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = QUIZ_DATA[quizIndex];
+      answeredCurrent = false;
+      box.innerHTML = `
+        <div class="flex justify-between items-center text-xs font-semibold text-slate-400 mb-4">
+          <span>SOAL ${quizIndex + 1} DARI ${QUIZ_DATA.length}</span>
+          <span class="text-amber-700">SKOR: ${quizScore}</span>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 mb-5">${q.question}</h3>
+        <div class="space-y-2.5" id="quiz-options">
+          ${q.options.map((opt, i) => `
+            <button onclick="selectAnswer(${i})" id="opt-${i}" class="w-full text-left px-4 py-3 rounded-xl border border-stone-200 hover:border-amber-400 hover:bg-amber-50/50 text-sm font-medium transition">
+              ${opt}
+            </button>
+          `).join("")}
+        </div>
+        <div id="quiz-next-wrap" class="mt-6 text-right hidden">
+          <button onclick="nextQuestion()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-300 text-sm font-semibold rounded-xl transition">
+            Lanjut →
+          </button>
+        </div>
+      `;
+    }
+
+    function selectAnswer(selectedIdx) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+      const correctIdx = QUIZ_DATA[quizIndex].answer;
+
+      if (selectedIdx === correctIdx) {
+        quizScore++;
+        document.getElementById(`opt-${selectedIdx}`).className = "w-full text-left px-4 py-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-slate-900 text-sm font-bold";
+      } else {
+        document.getElementById(`opt-${selectedIdx}`).className = "w-full text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-sm font-semibold";
+        document.getElementById(`opt-${correctIdx}`).className = "w-full text-left px-4 py-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-slate-900 text-sm font-bold";
+      }
+      document.getElementById("quiz-next-wrap").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      quizIndex++;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      renderQuiz();
+    }
+
+    // Inisialisasi Awal
+    renderVocabCards();
+    renderChat();
+    renderQuiz();
+  </script>
+</body>
+</html>
